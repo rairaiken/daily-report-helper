@@ -17,9 +17,6 @@
     </div>
     <div class="header-actions">
       <input type="date" id="report-date" class="input-dark date-picker" aria-label="日報の日付" />
-      <button type="button" id="theme-toggle-btn" class="btn btn-ghost" title="ダーク／ライト切替">
-        ☀️ <span id="theme-label">ライト表示</span>
-      </button>
       <button type="button" id="open-api-modal" class="btn btn-ghost" title="Gemini API設定">
         🔑 <span id="api-status-label">AI設定: 標準モード</span>
       </button>
@@ -78,12 +75,6 @@
             <button type="submit" class="btn btn-primary">＋ 追加</button>
           </div>
         </form>
-
-        <!-- v1.1追加：カテゴリ別時間割合カラーバー -->
-        <div id="category-chart-section" class="category-chart-section hidden" aria-label="カテゴリ別時間割合">
-          <div id="category-bar" class="category-bar"></div>
-          <div id="category-legend" class="category-legend"></div>
-        </div>
 
         <ul id="task-list" class="task-list" aria-live="polite"></ul>
       </div>

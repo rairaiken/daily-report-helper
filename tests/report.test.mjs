@@ -2,7 +2,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   calculateTotalMinutes,
-  calculateCategoryBreakdown,
   formatDuration,
   generateMarkdownReport,
   generateLocalFollowUp,
@@ -47,18 +46,4 @@ test('振り返りと昼食内容に応じたフォローコメントが返る',
   assert.match(reply, /海鮮丼/);
   assert.match(reply, /1,200円/);
   assert.match(reply, /課題/);
-});
-
-test('カテゴリ別時間割合（v1.1追加機能）が正しく集計される', () => {
-  const breakdown = calculateCategoryBreakdown([
-    { category: '企画・資料', title: '企画A', minutes: 30 },
-    { category: '開発・作業', title: '実装B', minutes: 60 },
-    { category: '企画・資料', title: '企画C', minutes: 30 },
-  ]);
-
-  assert.deepEqual(breakdown, [
-    { category: '企画・資料', minutes: 60, percent: 50 },
-    { category: '開発・作業', minutes: 60, percent: 50 },
-  ]);
-  assert.deepEqual(calculateCategoryBreakdown([]), []);
 });

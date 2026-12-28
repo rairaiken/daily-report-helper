@@ -2,34 +2,11 @@
  * 時間計算・日報Markdown整形・ローカルAIフォロー生成ロジック
  */
 
-export const CATEGORIES = ['企画・資料', '開発・作業', '会議・MTG', 'その他'];
-
 export function calculateTotalMinutes(tasks = []) {
   return tasks.reduce((sum, task) => {
     const mins = Number(task.minutes);
     return sum + (Number.isFinite(mins) && mins > 0 ? mins : 0);
   }, 0);
-}
-
-export function calculateCategoryBreakdown(tasks = []) {
-  const total = calculateTotalMinutes(tasks);
-  if (total === 0) return [];
-
-  const counts = new Map(CATEGORIES.map((cat) => [cat, 0]));
-  for (const task of tasks) {
-    const mins = Number(task.minutes);
-    if (!Number.isFinite(mins) || mins <= 0) continue;
-    const cat = counts.has(task.category) ? task.category : 'その他';
-    counts.set(cat, counts.get(cat) + mins);
-  }
-
-  return Array.from(counts.entries())
-    .filter(([, minutes]) => minutes > 0)
-    .map(([category, minutes]) => ({
-      category,
-      minutes,
-      percent: Math.round((minutes / total) * 100),
-    }));
 }
 
 export function formatDuration(totalMinutes) {
