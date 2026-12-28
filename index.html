@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Report Helper | 業務日報・振り返りツール</title>
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-brand">
+      <span class="brand-icon">🌙</span>
+      <div>
+        <h1>Daily Report Helper</h1>
+        <p class="subtitle">業務日報・会社支給ランチ・AI振り返りサポート</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <input type="date" id="report-date" class="input-dark date-picker" aria-label="日報の日付" />
+      <button type="button" id="open-api-modal" class="btn btn-ghost" title="Gemini API設定">
+        🔑 <span id="api-status-label">AI設定: 標準モード</span>
+      </button>
+      <button type="button" id="reset-day-btn" class="btn btn-danger-ghost">リセット</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 左カラム：入力パネル -->
+    <section class="panel-stack">
+      <!-- 1. タスク記録 -->
+      <div class="card">
+        <div class="card-header">
+          <h2>1. 本日の業務タスク</h2>
+          <span class="total-badge" id="total-duration-badge">合計: 0分</span>
+        </div>
+
+        <form id="task-form" class="task-form">
+          <div class="form-row">
+            <select id="task-category" class="input-dark category-select" aria-label="カテゴリ">
+              <option value="企画・資料">企画・資料</option>
+              <option value="開発・作業">開発・作業</option>
+              <option value="会議・MTG">会議・MTG</option>
+              <option value="その他">その他</option>
+            </select>
+            <input
+              type="text"
+              id="task-title"
+              class="input-dark flex-1"
+              placeholder="やったことを入力（例：A社向け提案書の作成）"
+              required
+            />
+          </div>
+
+          <div class="form-row time-row">
+            <div class="quick-time-group" role="group" aria-label="クイック時間選択">
+              <button type="button" class="chip" data-mins="15">15分</button>
+              <button type="button" class="chip active" data-mins="30">30分</button>
+              <button type="button" class="chip" data-mins="60">60分</button>
+              <button type="button" class="chip" data-mins="90">90分</button>
+              <button type="button" class="chip" data-mins="120">120分</button>
+            </div>
+            <div class="minutes-input-wrap">
+              <input
+                type="number"
+                id="task-minutes"
+                class="input-dark minutes-input"
+                value="30"
+                min="5"
+                max="720"
+                step="5"
+                required
+              />
+              <span class="unit">分</span>
+            </div>
+            <button type="submit" class="btn btn-primary">＋ 追加</button>
+          </div>
+        </form>
+
+        <ul id="task-list" class="task-list" aria-live="polite"></ul>
+      </div>
+
+      <!-- 2. 会社支給の昼食 -->
+      <div class="card">
+        <div class="card-header">
+          <h2>2. 本日の昼食（会社支給）</h2>
+          <span class="sub-badge">🍱 福利厚生記録</span>
+        </div>
+        <div class="form-row lunch-row">
+          <div class="field-group flex-1">
+            <label for="lunch-menu">何を食べたか（メニュー・店名）</label>
+            <input
+              type="text"
+              id="lunch-menu"
+              class="input-dark"
+              placeholder="例：特製チキン南蛮定食（キッチン〇〇）"
+            />
+          </div>
+          <div class="field-group price-group">
+            <label for="lunch-price">支給金額（税込）</label>
+            <div class="minutes-input-wrap">
+              <input
+                type="number"
+                id="lunch-price"
+                class="input-dark price-input"
+                placeholder="950"
+                min="0"
+                step="10"
+              />
+              <span class="unit">円</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. 振り返りコメント ＆ AIフォロー -->
+      <div class="card">
+        <div class="card-header">
+          <h2>3. 振り返りコメント ＆ AIフォロー</h2>
+        </div>
+        <textarea
+          id="reflection-note"
+          class="input-dark note-textarea"
+          rows="3"
+          placeholder="今日うまくいったこと、詰まった課題、明日の予定などを自由にメモ..."
+        ></textarea>
+
+        <div class="ai-action-bar">
+          <button type="button" id="ai-followup-btn" class="btn btn-accent">
+            ✨ AIからフォロー返信をもらう
+          </button>
+        </div>
+
+        <div id="ai-reply-box" class="ai-reply-box hidden" aria-live="polite">
+          <div class="ai-reply-header">
+            <span class="ai-avatar">🤖</span>
+            <strong id="ai-mode-badge">AIメンターからの返信</strong>
+          </div>
+          <p id="ai-reply-text"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 右カラム：リアルタイムMarkdown日報プレビュー -->
+    <aside class="preview-column">
+      <div class="card sticky-card">
+        <div class="card-header">
+          <h2>📋 日報プレビュー（Markdown）</h2>
+          <button type="button" id="copy-btn" class="btn btn-success">
+            日報をコピー
+          </button>
+        </div>
+        <p class="helper-text">Slack・Teams・チャット等にそのまま貼り付けられます</p>
+        <pre id="markdown-preview" class="markdown-preview"></pre>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Gemini APIキー設定モーダル（ローカル保存専用） -->
+  <div id="api-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <h3 id="modal-title">🔑 Gemini APIキー設定（任意）</h3>
+      <p class="modal-desc">
+        未設定のままでも「スマート自動フォロー返信」が使えます。<br />
+        Gemini APIキーを設定すると、本物の生成AIがあなたの日報や昼食内容に合わせた返信を作成します。
+      </p>
+      <div class="security-notice">
+        🔒 <strong>セキュリティ設計：</strong>入力したキーはこのブラウザ（LocalStorage）内にのみ保存され、コードやGitHubには一切含まれません。
+      </div>
+      <input
+        type="password"
+        id="api-key-input"
+        class="input-dark full-width"
+        placeholder="AIzaSy... から始まるGemini APIキー"
+        autocomplete="off"
+      />
+      <div class="modal-actions">
+        <button type="button" id="clear-api-key" class="btn btn-danger-ghost">キーを削除</button>
+        <div class="spacer"></div>
+        <button type="button" id="close-api-modal" class="btn btn-ghost">キャンセル</button>
+        <button type="button" id="save-api-key" class="btn btn-primary">保存する</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
