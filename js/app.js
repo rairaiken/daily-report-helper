@@ -1,11 +1,20 @@
 import {
   calculateTotalMinutes,
+  calculateCategoryBreakdown,
   formatDuration,
   generateMarkdownReport,
 } from './report.js';
 import { getSavedApiKey, saveApiKey, requestAiFollowUp } from './ai.js';
 
 const STORAGE_KEY = 'daily_report_helper_v1';
+const THEME_STORAGE_KEY = 'daily_report_theme';
+
+const CATEGORY_CLASS_MAP = {
+  '企画・資料': 'seg-plan',
+  '開発・作業': 'seg-dev',
+  '会議・MTG': 'seg-mtg',
+  'その他': 'seg-other',
+};
 
 function getTodayISO() {
   const now = new Date();
@@ -57,6 +66,11 @@ const noteInput = document.getElementById('reflection-note');
 const previewEl = document.getElementById('markdown-preview');
 const copyBtn = document.getElementById('copy-btn');
 const resetBtn = document.getElementById('reset-day-btn');
+const themeToggleBtn = document.getElementById('theme-toggle-btn');
+const themeLabel = document.getElementById('theme-label');
+const categoryChartSection = document.getElementById('category-chart-section');
+const categoryBarEl = document.getElementById('category-bar');
+const categoryLegendEl = document.getElementById('category-legend');
 
 // AI follow-up & modal
 const aiBtn = document.getElementById('ai-followup-btn');
@@ -73,7 +87,62 @@ const closeModalBtn = document.getElementById('close-api-modal');
 
 function persistAndRender() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  render();
+  themeToggleBtn.addEventListener('click', () => {
+  const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+  applyTheme(next);
+});
+
+applyTheme(localStorage.getItem(THEME_STORAGE_KEY) || 'dark');
+render();
+}
+
+function applyTheme(theme) {
+  const normalized = theme === 'light' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = normalized;
+  localStorage.setItem(THEME_STORAGE_KEY, normalized);
+  if (normalized === 'light') {
+    themeToggleBtn.firstChild.textContent = '🌙 ';
+    themeLabel.textContent = 'ダーク表示';
+  } else {
+    themeToggleBtn.firstChild.textContent = '☀️ ';
+    themeLabel.textContent = 'ライト表示';
+  }
+}
+
+function renderCategoryChart() {
+  const breakdown = calculateCategoryBreakdown(state.tasks);
+  if (breakdown.length === 0) {
+    categoryChartSection.classList.add('hidden');
+    return;
+  }
+
+  categoryChartSection.classList.remove('hidden');
+  categoryBarEl.innerHTML = '';
+  categoryLegendEl.innerHTML = '';
+
+  breakdown.forEach((item) => {
+    const colorClass = CATEGORY_CLASS_MAP[item.category] || 'seg-other';
+
+    const seg = document.createElement('div');
+    seg.className = `category-segment ${colorClass}`;
+    seg.style.width = `${Math.max(item.percent, 3)}%`;
+    seg.title = `${item.category}: ${formatDuration(item.minutes)} (${item.percent}%)`;
+    categoryBarEl.appendChild(seg);
+
+    const legend = document.createElement('span');
+    legend.className = 'legend-item';
+
+    const dot = document.createElement('span');
+    dot.className = `legend-dot ${colorClass}`;
+
+    const label = document.createElement('span');
+    const strong = document.createElement('strong');
+    strong.textContent = item.category;
+    label.append(strong, ` ${formatDuration(item.minutes)} (${item.percent}%)`);
+
+    legend.append(dot, label);
+    categoryLegendEl.appendChild(legend);
+  });
 }
 
 function renderApiStatus() {
@@ -133,6 +202,7 @@ function render() {
   }
 
   previewEl.textContent = generateMarkdownReport(state);
+  renderCategoryChart();
   renderApiStatus();
 }
 
@@ -247,4 +317,10 @@ clearApiBtn.addEventListener('click', () => {
   renderApiStatus();
 });
 
+themeToggleBtn.addEventListener('click', () => {
+  const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+  applyTheme(next);
+});
+
+applyTheme(localStorage.getItem(THEME_STORAGE_KEY) || 'dark');
 render();
