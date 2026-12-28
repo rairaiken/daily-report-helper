@@ -1,5 +1,6 @@
 :root {
   --bg-main: #090d16;
+  --bg-header: rgba(17, 24, 39, 0.9);
   --bg-card: #111827;
   --bg-input: #0b111e;
   --bg-elevated: #1a2336;
@@ -9,9 +10,34 @@
   --text-secondary: #94a3b8;
   --accent: #6366f1;
   --accent-hover: #4f46e5;
+  --badge-text: #a5b4fc;
   --cyan: #38bdf8;
   --emerald: #10b981;
   --danger: #f43f5e;
+  --card-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+  --cat-plan: #6366f1;
+  --cat-dev: #0ea5e9;
+  --cat-mtg: #f59e0b;
+  --cat-other: #10b981;
+}
+
+:root[data-theme="light"] {
+  --bg-main: #f1f5f9;
+  --bg-header: rgba(255, 255, 255, 0.92);
+  --bg-card: #ffffff;
+  --bg-input: #f8fafc;
+  --bg-elevated: #eef2ff;
+  --border: #cbd5e1;
+  --border-focus: #4f46e5;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --accent: #4f46e5;
+  --accent-hover: #4338ca;
+  --badge-text: #4338ca;
+  --cyan: #0284c7;
+  --emerald: #10b981;
+  --danger: #e11d48;
+  --card-shadow: 0 6px 20px rgba(15, 23, 42, 0.07);
 }
 
 * {
@@ -26,6 +52,7 @@ body {
   font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
   line-height: 1.6;
   min-height: 100vh;
+  transition: background-color 0.2s, color 0.2s;
 }
 
 .app-header {
@@ -35,7 +62,7 @@ body {
   flex-wrap: wrap;
   gap: 1rem;
   padding: 1rem 2rem;
-  background: rgba(17, 24, 39, 0.9);
+  background: var(--bg-header);
   border-bottom: 1px solid var(--border);
   backdrop-filter: blur(8px);
 }
@@ -95,7 +122,8 @@ body {
   border: 1px solid var(--border);
   border-radius: 14px;
   padding: 1.35rem;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+  box-shadow: var(--card-shadow);
+  transition: background-color 0.2s, border-color 0.2s;
 }
 
 .sticky-card {
@@ -117,8 +145,8 @@ body {
 }
 
 .total-badge {
-  background: rgba(99, 102, 241, 0.18);
-  color: #a5b4fc;
+  background: rgba(99, 102, 241, 0.15);
+  color: var(--badge-text);
   border: 1px solid rgba(99, 102, 241, 0.4);
   padding: 0.25rem 0.75rem;
   border-radius: 999px;
@@ -152,6 +180,10 @@ body {
 
 .date-picker {
   color-scheme: dark;
+}
+
+:root[data-theme="light"] .date-picker {
+  color-scheme: light;
 }
 
 .task-form {
@@ -195,8 +227,8 @@ body {
 
 .chip:hover,
 .chip.active {
-  background: rgba(99, 102, 241, 0.22);
-  color: #c7d2fe;
+  background: rgba(99, 102, 241, 0.18);
+  color: var(--badge-text);
   border-color: var(--accent);
 }
 
@@ -267,8 +299,63 @@ body {
 
 .btn-danger-ghost {
   background: transparent;
-  color: #fda4af;
+  color: var(--danger);
   border: 1px solid rgba(244, 63, 94, 0.35);
+}
+
+/* カテゴリ別割合カラーバー */
+.category-chart-section {
+  margin-top: 1.05rem;
+  padding: 0.85rem 0.95rem;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.category-bar {
+  display: flex;
+  height: 12px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--bg-elevated);
+  gap: 2px;
+}
+
+.category-segment {
+  height: 100%;
+  transition: width 0.3s ease;
+}
+
+.seg-plan { background: var(--cat-plan); }
+.seg-dev { background: var(--cat-dev); }
+.seg-mtg { background: var(--cat-mtg); }
+.seg-other { background: var(--cat-other); }
+
+.category-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem 1rem;
+  margin-top: 0.65rem;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.legend-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.legend-item strong {
+  color: var(--text-primary);
+  font-weight: 600;
 }
 
 .task-list {
@@ -374,7 +461,7 @@ body {
   align-items: center;
   gap: 0.45rem;
   font-size: 0.85rem;
-  color: #a5b4fc;
+  color: var(--badge-text);
   margin-bottom: 0.35rem;
 }
 
@@ -398,7 +485,7 @@ body {
   font-size: 0.86rem;
   white-space: pre-wrap;
   word-break: break-word;
-  color: #e2e8f0;
+  color: var(--text-primary);
   min-height: 280px;
 }
 
@@ -441,6 +528,10 @@ body {
   color: #a7f3d0;
   padding: 0.65rem 0.8rem;
   border-radius: 8px;
+}
+
+:root[data-theme="light"] .security-notice {
+  color: #065f46;
 }
 
 .full-width {
